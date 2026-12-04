@@ -1,0 +1,7 @@
+design,expected
+chatgpt_bayer_demosaic,0abab8cd
+chatgpt_matrix_inverse,553f3975
+claude_bayer_demosaic,26ed9fa4
+claude_matrix_inverse,be3486dc
+gemini_bayer_demosaic,0abab8cd
+gemini_matrix_inverse,b69e5495
