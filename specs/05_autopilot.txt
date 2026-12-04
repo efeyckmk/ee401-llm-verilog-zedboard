@@ -1,0 +1,24 @@
+- input clk
+- input reset
+- input cur_alt (16 bits)
+- input trg_alt (16 bits)
+- input eng0_tmp (12 bits)
+- input eng1_tmp (12 bits)
+- output eng0_pow (4 bits)
+- output eng1_pow (4 bits)
+- output disengage
+
+Altitude-hold engine controller. Outputs are registered: on each posedge
+clk, inputs are sampled and outputs take their new values.
+reset: synchronous, active-high; clears outputs and all internal state.
+
+On each posedge (reset low), in this order:
+1. err = trg_alt - cur_alt as a 17-bit signed value; d = err >>> 4.
+2. Shutdown: if engX_tmp > 1600, engine X is shut down from this edge
+   on, until reset. A shut-down engine outputs 0 starting with this
+   edge's update and is not running.
+3. share = d / 2 (truncate toward zero) if both engines are running,
+   else d. Each running engine's power becomes clamp(power + share,
+   0, 15), computed without overflow.
+4. Disengage: count consecutive edges with |err| > 500 (else count = 0).
+   disengage becomes 1 when count > 100 and stays 1 until reset.

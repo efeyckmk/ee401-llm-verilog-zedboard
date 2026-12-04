@@ -1,0 +1,19 @@
+- input clk
+- input reset
+- input setpoint (16 bits)
+- input measured (16 bits)
+- output control (16 bits)
+
+setpoint, measured, and control are signed two's-complement Q8.8 values.
+
+Streaming PID controller. All numbers below are raw integers (not Q8.8
+reals). Compute at full precision (at least 32-bit signed) with no
+intermediate truncation; >>> is an arithmetic right shift. On every
+rising clk edge:
+  e       = setpoint - measured
+  integ   <= clamp(integ + e, -8192, 8191)
+  control <= clamp((1024*e >>> 8) + (16*integ' >>> 8)
+                   + (256*(e - e_prev) >>> 8), -2048, 2047)
+  e_prev  <= e
+where integ' is the newly clamped integ. Synchronous active-high reset
+sets integ, e_prev, and control to 0. Inputs satisfy |e| <= 16000.

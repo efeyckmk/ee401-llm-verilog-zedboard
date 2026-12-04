@@ -1,0 +1,25 @@
+ - input  clk
+ - input  reset
+ - input  in_valid
+ - input  in_data  (16 bits signed)
+ - output out_valid
+ - output out_data (16 bits signed)
+
+The module computes the inverse of an n x n matrix, 1 <= n <= 10. All values
+are signed Q8.8. The matrix arrives one element per cycle in row-major
+order while in_valid = 1; in_valid stays high for exactly n*n consecutive
+cycles, so n is determined by the number of elements received. There is no
+backpressure: every element must be accepted.
+
+The first element of the inverse must appear no later than 1000000 cycles
+after the last input element. out_valid then stays high for exactly n*n
+consecutive cycles, delivering the inverse in row-major order, and is 0 at
+all other times. A new input matrix never starts before out_valid has
+returned to 0.
+
+Each output element is the exact mathematical inverse element, truncated
+toward zero to Q8.8 (one truncation of the exact value; no intermediate
+rounding). Every test matrix is invertible and every result fits in 16 bits.
+
+reset is active high and synchronous: it clears all state and out_valid.
+It may be asserted at any time, including in the middle of a transaction.

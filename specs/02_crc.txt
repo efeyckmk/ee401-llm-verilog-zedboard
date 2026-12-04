@@ -1,0 +1,43 @@
+I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified. Inputs are driven by flip-flops. Outputs should be driven by
+flip-flops as well.
+
+- input clk
+- input reset
+- input byte_valid
+- input byte_in (8 bits)
+- input last_byte
+- output crc_valid
+- output crc_out (8 bits)
+
+The module should implement a finite state machine with the following
+behaviour. You are computing a CRC-8 checksum over a stream of bytes.
+The generator polynomial is x^8 + x^5 + x^4 + 1 (0x31 in hexadecimal,
+or 1_0011_0001 in binary). This is the polynomial used in Dallas/Maxim
+1-Wire devices.
+
+Bytes arrive one at a time: a byte is accepted at a rising clock edge
+where byte_valid=1 (bytes may arrive back-to-back, one per cycle, or
+with idle gaps; cycles with byte_valid=0 change nothing). Process each
+accepted byte bit-by-bit starting from the LSB, using the standard
+reflected (LSB-first) algorithm — equivalent per byte to:
+
+  crc = crc ^ byte;
+  repeat (8): crc = crc[0] ? ((crc >> 1) ^ 8'h8C) : (crc >> 1);
+
+(0x8C is the reflected form of polynomial 0x31.) Reference check value:
+CRC of the ASCII string "123456789" is 0xA1.
+
+When last_byte=1 accompanies an accepted byte, that byte is the final
+byte of the message. Timing: if the last byte is accepted at rising
+edge N, the final CRC value is registered into crc_out and crc_valid
+is asserted at edge N+1 (readable during the cycle after edge N+1 —
+output latency exactly one cycle). crc_valid is a LEVEL: it stays high
+with crc_out holding the final CRC until the first byte of the next
+message is accepted (or reset). Accepting the first byte of a new
+message deasserts crc_valid and restarts the CRC computation from 0x00
+automatically (no reset needed between messages).
+
+The CRC register is initialized to all zeros on reset (synchronous,
+active-high); reset also deasserts crc_valid.

@@ -1,0 +1,8 @@
+design,LUT,FF,BRAM,DSP,WNS_ns,Fmax_MHz
+manual_autopilot,105,18,0,0,2.876,140.4
+manual_crc,15,18,0,0,6.776,310.2
+manual_pid_controller,166,45,0,0,-2.087,82.7
+manual_pipeline_hazard,19,0,0,0,-,comb
+manual_sha256_compress,283,357,0,0,4.298,175.4
+manual_traffic,31,14,0,0,5.337,214.5
+manual_ventilation,13,8,0,0,6.587,293.0

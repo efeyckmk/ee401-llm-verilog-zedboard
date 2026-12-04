@@ -1,0 +1,69 @@
+I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+- input clk
+- input reset
+- input east_sensor
+- input west_sensor
+- input north_sensor
+- input south_sensor
+- input emergency
+- output east_green
+- output west_green
+- output north_green
+- output south_green
+- output east_yellow
+- output west_yellow
+- output north_yellow
+- output south_yellow
+- output east_red
+- output west_red
+- output north_red
+- output south_red
+
+You are controlling the traffic lights of a 4-way intersection.
+East-West (EW) and North-South (NS) are the two opposing pairs; the
+two directions of a pair always show identical lights (east_* equals
+west_*, north_* equals south_*). For each direction exactly ONE of
+{green, yellow, red} is asserted at all times. Whenever one pair shows
+green or yellow, the other pair must show red. All outputs are
+registered (they change only at the rising edge of clk). Reset is
+synchronous and active-high: while reset is asserted and immediately
+after it deasserts, the controller is at the START of the EW green
+phase (EW green, NS red).
+
+Phase sequence (no emergency): EW green -> EW yellow (exactly 3
+cycles) -> NS green -> NS yellow (exactly 3 cycles) -> EW green -> ...
+A "cycle" is one clock cycle during which the corresponding outputs
+are asserted. The nominal green duration is 20 cycles.
+
+Sensors (level inputs, sampled every rising clock edge):
+ew_waiting = east_sensor OR west_sensor;
+ns_waiting = north_sensor OR south_sensor.
+Let P be the pair whose green phase is active or starting, Q the other
+pair. Define cond = (Q is waiting) AND (P is not waiting).
+
+  1. Entry skip: if cond is true at the clock edge where P's green
+     phase would begin, P's green is skipped entirely (0 green
+     cycles): P shows yellow for the normal 3 cycles instead, then
+     hands over to Q's green.
+  2. Early cutoff: otherwise P's green starts with nominal duration
+     20. If cond first becomes true (is sampled true) when fewer than
+     8 green cycles have elapsed, the green phase lasts exactly 8
+     cycles in total. If cond first becomes true later, the cycle in
+     which it is sampled is the last green cycle. (This is the
+     "reduced to a minimum of 8 cycles" rule.)
+  3. If both pairs are waiting, or neither pair is waiting, the full
+     20-cycle green applies. In particular, when no vehicles are
+     waiting anywhere the controller keeps cycling normally — the
+     intersection is never dark.
+
+Emergency: when emergency is sampled high at a rising clock edge, the
+controller enters an all-red state in the immediately following cycle:
+all four directions show red (no green, no yellow) for exactly 5
+cycles. While in the all-red state further emergency assertions are
+ignored. After the 5 all-red cycles, the controller resumes from the
+START of the EW green phase (fresh 20-cycle nominal green, rules above
+apply). emergency is asserted for one or two cycles at a time in all
+tests.

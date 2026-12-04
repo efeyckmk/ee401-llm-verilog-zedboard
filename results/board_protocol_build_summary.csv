@@ -1,0 +1,7 @@
+design,expected,DIV,clock_MHz,WNS_ns,LUT,FF,BRAM,DSP,status
+chatgpt_bayer_demosaic,0abab8cd,10,100,5.156,249,409,0,0,OK
+chatgpt_matrix_inverse,553f3975,20,50,4.013,5146,2022,0,0,OK
+claude_bayer_demosaic,26ed9fa4,10,100,2.337,211,294,0,0,OK
+claude_matrix_inverse,be3486dc,20,50,0.363,3209,1328,0,0,OK
+gemini_bayer_demosaic,0abab8cd,10,100,4.965,217,411,0,0,OK
+gemini_matrix_inverse,b69e5495,20,50,0.536,4342,1942,0,0,OK

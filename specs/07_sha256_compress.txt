@@ -1,0 +1,79 @@
+I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified. Inputs are driven by flip-flops. Outputs should be driven by
+flip-flops as well.
+
+- input clk
+- input reset
+- input start
+- input round_idx (6 bits)
+- input w_value (32 bits)
+- input input_valid
+- output busy
+- output done
+- output hash0 (32 bits)
+- output hash1 (32 bits)
+- output hash2 (32 bits)
+- output hash3 (32 bits)
+- output hash4 (32 bits)
+- output hash5 (32 bits)
+- output hash6 (32 bits)
+- output hash7 (32 bits)
+
+You are implementing the SHA-256 compression round function as a
+round-per-request engine. The module holds the 8 working variables
+a through h in internal registers. On reset (synchronous, active-high)
+they are set to the standard IV:
+  a=0x6a09e667, b=0xbb67ae85, c=0x3c6ef372, d=0xa54ff53a
+  e=0x510e527f, f=0x9b05688c, g=0x1f83d9ab, h=0x5be0cd19
+
+The outputs hash0..hash7 continuously read the current working variables
+a..h respectively (hash0 = a, hash1 = b, ..., hash7 = h). Immediately
+after reset they therefore read the IV values above.
+
+The round constant K[t] for round t (t = round_idx, 0-63):
+  K[ 0]=0x428a2f98, K[ 1]=0x71374491, K[ 2]=0xb5c0fbcf, K[ 3]=0xe9b5dba5
+  K[ 4]=0x3956c25b, K[ 5]=0x59f111f1, K[ 6]=0x923f82a4, K[ 7]=0xab1c5ed5
+  K[ 8]=0xd807aa98, K[ 9]=0x12835b01, K[10]=0x243185be, K[11]=0x550c7dc3
+  K[12]=0x72be5d74, K[13]=0x80deb1fe, K[14]=0x9bdc06a7, K[15]=0xc19bf174
+  K[16]=0xe49b69c1, K[17]=0xefbe4786, K[18]=0x0fc19dc6, K[19]=0x240ca1cc
+  K[20]=0x2de92c6f, K[21]=0x4a7484aa, K[22]=0x5cb0a9dc, K[23]=0x76f988da
+  K[24]=0x983e5152, K[25]=0xa831c66d, K[26]=0xb00327c8, K[27]=0xbf597fc7
+  K[28]=0xc6e00bf3, K[29]=0xd5a79147, K[30]=0x06ca6351, K[31]=0x14292967
+  K[32]=0x27b70a85, K[33]=0x2e1b2138, K[34]=0x4d2c6dfc, K[35]=0x53380d13
+  K[36]=0x650a7354, K[37]=0x766a0abb, K[38]=0x81c2c92e, K[39]=0x92722c85
+  K[40]=0xa2bfe8a1, K[41]=0xa81a664b, K[42]=0xc24b8b70, K[43]=0xc76c51a3
+  K[44]=0xd192e819, K[45]=0xd6990624, K[46]=0xf40e3585, K[47]=0x106aa070
+  K[48]=0x19a4c116, K[49]=0x1e376c08, K[50]=0x2748774c, K[51]=0x34b0bcb5
+  K[52]=0x391c0cb3, K[53]=0x4ed8aa4a, K[54]=0x5b9cca4f, K[55]=0x682e6ff3
+  K[56]=0x748f82ee, K[57]=0x78a5636f, K[58]=0x84c87814, K[59]=0x8cc70208
+  K[60]=0x90befffa, K[61]=0xa4506ceb, K[62]=0xbef9a3f7, K[63]=0xc67178f2
+
+One round transforms the working variables as follows (the message
+schedule word W[t] is supplied externally on w_value; you do NOT compute
+the message schedule):
+  S1 = ROTR(e,6) ^ ROTR(e,11) ^ ROTR(e,25)
+  ch = (e & f) ^ ((~e) & g)
+  temp1 = h + S1 + ch + K[t] + W[t]
+  S0 = ROTR(a,2) ^ ROTR(a,13) ^ ROTR(a,22)
+  maj = (a & b) ^ (a & c) ^ (b & c)
+  temp2 = S0 + maj
+  h = g; g = f; f = e; e = d + temp1; d = c; c = b; b = a; a = temp1 + temp2
+All additions are modulo 2^32. ROTR(x,n) is a 32-bit right rotation.
+
+Handshake and timing. Number the clock cycles by the posedge that starts
+them ("cycle t" is the interval following posedge t):
+  - A round begins when start AND input_valid both read 1 at a posedge N
+    while the module is idle. round_idx (= t) and w_value (= W[t]) are
+    sampled at that same posedge N. If only one of start/input_valid is
+    high, nothing starts and the working variables are unchanged.
+  - busy reads 1 during cycles N, N+1 and N+2 (exactly 3 cycles) and is
+    0 otherwise. start/input_valid asserted while busy are ignored.
+  - The updated working variables are registered at posedge N+3:
+    during cycle N+3 the outputs hash0..hash7 read the post-round a..h,
+    and done reads 1 for exactly that one cycle (single-cycle pulse).
+    Latency is therefore exactly 3 cycles.
+  - The working variables persist between rounds (they are only changed
+    by a completed round or by reset), so successive requests chain:
+    running rounds t = 0..63 with the proper W schedule performs a full
+    SHA-256 compression of one block starting from the IV.

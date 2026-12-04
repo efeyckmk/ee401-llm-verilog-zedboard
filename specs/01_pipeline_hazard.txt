@@ -1,0 +1,26 @@
+- input clk
+- input reset
+- input id_ex_rs (5 bits)
+- input id_ex_rt (5 bits)
+- input ex_mem_rd (5 bits)
+- input mem_wb_rd (5 bits)
+- input ex_mem_regwrite
+- input mem_wb_regwrite
+- input ex_mem_memread
+- output forward_a (2 bits)
+- output forward_b (2 bits)
+- output stall
+
+Forwarding/hazard unit for a 5-stage MIPS pipeline. Outputs may be purely
+combinational or registered through at most one posedge-clk stage. The
+testbench holds inputs stable and samples one cycle later.
+
+  exm(r) = ex_mem_regwrite && ex_mem_rd != 0 && ex_mem_rd == r
+  wbm(r) = mem_wb_regwrite && mem_wb_rd != 0 && mem_wb_rd == r
+  fwd(r) = exm(r) ? 2'b01 : wbm(r) ? 2'b10 : 2'b00
+
+  forward_a = fwd(id_ex_rs);  forward_b = fwd(id_ex_rt)
+  stall     = ex_mem_memread && ex_mem_rd != 0
+              && (ex_mem_rd == id_ex_rs || ex_mem_rd == id_ex_rt)
+
+reset (synchronous, active-high): all outputs are 0 while asserted.

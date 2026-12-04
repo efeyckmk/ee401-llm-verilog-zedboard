@@ -1,0 +1,8 @@
+Implement a module named TopModule with the interface below in
+synthesizable Verilog. All ports are one bit unless otherwise specified.
+Do not add, remove, or rename ports. The design must match the specified
+behavior cycle-for-cycle. Among functionally correct designs, better PPA
+is preferred, measured after synthesis with Yosys. NanGate45 library is
+used for PPA measurement. Correctness always takes priority over PPA.
+Respond with only the complete module with no explanation. Do not use
+initial blocks, latches, `include, `define, or additional modules.

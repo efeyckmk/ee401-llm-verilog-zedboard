@@ -1,0 +1,53 @@
+I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified.
+
+- input clk
+- input reset
+- input temperature (8 bits, unsigned, degrees C)
+- input humidity (8 bits, unsigned, percent)
+- output fan_speed (2 bits)
+- output heater
+- output vent
+
+You are implementing a greenhouse climate controller FSM with four
+states. All sequential logic is clocked on the rising edge of clk.
+Reset is synchronous and active-high: on reset the FSM enters the
+NOMINAL state (outputs reflect NOMINAL immediately after reset
+deasserts, with no debounce delay).
+
+The target state is evaluated from the inputs by the following
+priority list (highest priority first; exactly one rule always
+applies):
+
+1. HUMID:   if humidity > 70 (regardless of temperature):
+            vent = 1, fan_speed = 2 (high), heater = 0.
+2. HEAT:    else if temperature < 15 or humidity < 30:
+            heater = 1, fan_speed = 0 (off), vent = 0.
+3. NOMINAL: else if 15 <= temperature <= 28 (and 30 <= humidity <= 70):
+            heater = 0, fan_speed = 1 (low), vent = 0.
+4. HOT:     else (temperature > 28 and 30 <= humidity <= 70):
+            fan_speed = 2 (high), vent = 1, heater = 0.
+
+fan_speed encoding: 0 = off, 1 = low, 2 = high, 3 = reserved (never
+driven).
+
+Debounce (anti-oscillation) rule: the inputs are sampled at every
+rising clock edge and mapped to a target state by the rules above.
+The FSM transitions to a NEW state only when the SAME new target state
+has been observed for 3 consecutive rising clock edges; the state
+register (and the registered outputs decoded from it) update AT the
+third such edge, so the outputs show the new state in the clock cycle
+that begins at that third edge. If the target changes or returns to
+the current state before 3 consecutive observations are reached, the
+count restarts and no transition occurs. While the target equals the
+current state, the outputs are stable.
+
+Consequences the testbench checks:
+  - After an input change that selects a new state, the outputs are
+    UNCHANGED for the next 2 clock cycles and show the new state's
+    values in the 3rd cycle.
+  - An input excursion lasting only 1 or 2 clock cycles causes NO
+    output change (glitch rejection).
+  - Priority: e.g. temperature = 10 with humidity = 80 selects HUMID
+    (rule 1), not HEAT.

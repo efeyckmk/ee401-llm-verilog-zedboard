@@ -1,0 +1,83 @@
+I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified. Inputs are driven by flip-flops. Outputs should be driven by
+flip-flops as well.
+
+- input clk
+- input reset
+- input data_valid
+- input data_in (8 bits)
+- input is_k_char
+- output code_valid
+- output code_out (10 bits)
+- output disparity_err
+
+The module should implement a finite state machine with the following
+behaviour. You are implementing a standard IBM/Widmer 8b10b encoder with
+running disparity tracking, as used in Gigabit Ethernet (IEEE 802.3
+Clause 36), PCIe, SATA, and many high-speed serial protocols.
+
+Data characters (is_k_char=0): data_in[7:0] is split into:
+  - 5-bit sub-block: x = data_in[4:0] → encoded to 6 bits "abcdei" (5b6b)
+  - 3-bit sub-block: y = data_in[7:5] → encoded to 4 bits "fghj" (3b4b)
+
+Output bit mapping (fixed, will be checked bit-exactly):
+  - code_out[5:0] = {a,b,c,d,e,i} with 'a' in code_out[5] and 'i' in
+    code_out[0]
+  - code_out[9:6] = {f,g,h,j} with 'f' in code_out[9] and 'j' in
+    code_out[6]
+  Example: D.0.0 (data_in=0x00) starting from RD− encodes to
+  abcdei=100111, fghj=0100, i.e. code_out = 10'b0100_100111.
+
+Running Disparity (RD):
+  - RD is either −1 (RD−) or +1 (RD+). After reset RD = −1.
+  - Use the standard 5b6b and 3b4b tables: every sub-block has an RD−
+    encoding and an RD+ encoding (they are bitwise complements when the
+    sub-block is unbalanced, identical when it is balanced, except the
+    balanced-but-complemented pairs D.7 (111000/000111) and 3b4b y=3
+    (1100/0011)).
+  - IMPORTANT — intra-symbol RD propagation: the current RD selects the
+    5b6b encoding; then RD is updated by the 6-bit sub-block's disparity
+    (more 1s → RD becomes +1, more 0s → RD becomes −1, balanced →
+    unchanged); the UPDATED RD then selects the 3b4b encoding; finally RD
+    is updated again by the 4-bit sub-block's disparity. The RD left after
+    the 4-bit sub-block is the running disparity for the next character.
+  - D.x.7 alternate encoding (A7): for data characters with y=7, the
+    primary 3b4b encoding P7 (RD− 1110 / RD+ 0001) must be replaced by the
+    alternate A7 (RD− 0111 / RD+ 1000) when it would create a run of five
+    identical bits, i.e. exactly when:
+      (RD at the 3b4b stage is −1 and x ∈ {17, 18, 20}) or
+      (RD at the 3b4b stage is +1 and x ∈ {11, 13, 14}).
+
+Control characters (is_k_char=1): exactly 12 valid K-codes exist:
+K.28.0 … K.28.7, K.23.7, K.27.7, K.29.7, K.30.7, where x = data_in[4:0]
+and y = data_in[7:5]. Their RD− codewords are (abcdei fghj):
+  K.28.0: 001111 0100    K.28.1: 001111 1001
+  K.28.2: 001111 0101    K.28.3: 001111 0011
+  K.28.4: 001111 0010    K.28.5: 001111 1010
+  K.28.6: 001111 0110    K.28.7: 001111 1000
+  K.23.7: 111010 1000    K.27.7: 110110 1000
+  K.29.7: 101110 1000    K.30.7: 011110 1000
+For every K-code the RD+ codeword is the bitwise complement of the RD−
+codeword. RD is updated by the codeword's disparity exactly as for data
+characters (sub-block by sub-block, or equivalently by the whole word
+since all K words have disparity 0 or ±2).
+
+disparity_err: asserted (together with code_valid) for exactly one cycle
+when is_k_char=1 and {x,y} is not one of the 12 valid K-codes above. In
+that case code_out is don't-care and RD must NOT change. disparity_err
+must be 0 for all data characters and all valid K-codes.
+
+Timing (all synchronous to the rising edge of clk):
+  - Inputs are sampled on the rising edge of clk when data_valid=1.
+  - Exactly 1 cycle latency: if data_valid=1 at rising edge T, the encoded
+    result is registered at rising edge T+1, so code_valid=1 during the
+    clock cycle between edges T+1 and T+2 — exactly one cycle per accepted
+    input.
+  - Back-to-back operation must be supported: data_valid may be held high
+    for N consecutive cycles, producing N consecutive code_valid cycles.
+  - When data_valid=0 at a rising edge, code_valid must be 0 in the cycle
+    that follows the next rising edge (i.e. no spurious code_valid).
+
+reset is an active-high synchronous reset: set RD to −1, deassert
+code_valid and disparity_err.

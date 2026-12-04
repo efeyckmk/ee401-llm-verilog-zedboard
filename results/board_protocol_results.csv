@@ -1,0 +1,7 @@
+design,clock_MHz,expected,result
+chatgpt_bayer_demosaic,100,0abab8cd,PASS
+chatgpt_matrix_inverse,50,553f3975,PASS
+claude_bayer_demosaic,100,26ed9fa4,PASS
+claude_matrix_inverse,50,be3486dc,PASS
+gemini_bayer_demosaic,100,0abab8cd,PASS
+gemini_matrix_inverse,50,b69e5495,PASS

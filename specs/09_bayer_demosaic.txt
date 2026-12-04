@@ -1,0 +1,82 @@
+I would like you to implement a module named TopModule with the following
+interface. All input and output ports are one bit unless otherwise
+specified. Inputs are driven by flip-flops. Outputs should be driven by
+flip-flops as well.
+
+- input clk
+- input reset
+- input pixel_valid
+- input pixel (8 bits)
+- input frame_start
+- output rgb_valid
+- output r (8 bits)
+- output g (8 bits)
+- output b (8 bits)
+
+The module should implement the following behaviour. You are
+performing Bayer demosaicing (debayering) on a raw
+Bayer-pattern image stream of 64x64 pixels. Pixels arrive row by row,
+left to right, one pixel per cycle when pixel_valid is high (sampled on
+the rising edge of clk). Pixels of a frame arrive back-to-back
+(pixel_valid high for 4096 consecutive cycles). frame_start pulses high
+for exactly one cycle immediately before the first pixel of each frame
+(pixel_valid is low during the frame_start pulse). frame_start must
+reinitialize all per-frame state (row/column counters), so consecutive
+frames work without an intervening reset.
+
+The Bayer pattern is RGGB (starting at row 0, col 0):
+  Row 0: R  G  R  G  ...
+  Row 1: G  B  G  B  ...
+  Row 2: R  G  R  G  ...
+  (repeating)
+
+For each incoming pixel, you must produce full RGB at that location
+using bilinear interpolation on a 3x3 window. This requires buffering
+two full rows.
+
+Bilinear interpolation rules:
+  At an R location (even row, even col):
+    R = pixel
+    G = avg(left-G, right-G, above-G, below-G)
+    B = avg(top-left-B, top-right-B, bot-left-B, bot-right-B)
+
+  At a G location in R row (even row, odd col):
+    R = avg(left-R, right-R)
+    G = pixel
+    B = avg(above-B, below-B)
+
+  At a G location in B row (odd row, even col):
+    R = avg(above-R, below-R)
+    G = pixel
+    B = avg(left-B, right-B)
+
+  At a B location (odd row, odd col):
+    R = avg(top-left-R, top-right-R, bot-left-R, bot-right-R)
+    G = avg(left-G, right-G, above-G, below-G)
+    B = pixel
+
+The avg() function computes the arithmetic mean with round-half-up:
+sum all values, add half the count, then divide by the count. For 4
+values:
+  avg(a,b,c,d) = (a + b + c + d + 2) >> 2
+For 2 values:
+  avg(a,b) = (a + b + 1) >> 1
+
+Border pixels (where the full 3x3 window falls outside the image): use
+mirror reflection about the edge pixel, i.e. a neighbour index of -1
+maps to +1 and an index of 64 maps to 62 (row and column handled
+independently).
+
+Output protocol: the module must emit exactly one RGB result per input
+pixel — 4096 results per frame — in raster order (row 0 col 0 first).
+Each result is presented for exactly one clock cycle with rgb_valid
+high; rgb_valid is low in cycles where no result is presented. A result
+may only be emitted after all pixels of its (mirrored) 3x3 window have
+been received, which requires buffering two full rows. At most one
+result may be emitted per clock cycle, and all 4096 results of a frame
+must be emitted no later than 200 clock cycles after the frame's last
+pixel is sampled. The exact per-result latency is otherwise up to your
+implementation.
+
+reset is an active-high synchronous reset: clear line buffers and
+counters, and hold rgb_valid low.
