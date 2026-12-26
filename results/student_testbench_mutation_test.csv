@@ -10,3 +10,4 @@ traffic,chatgpt,all red 6 instead of 5 cycles,0,25,9
 sha256_compress,chatgpt,rotation 6 to 7 in Sigma1,0,318,9
 enc_8b10b,chatgpt,A7 condition 17 to 16,0,1,10
 bayer_demosaic,chatgpt,average of four divided by 2,0,8062,72
+matrix_inverse,chatgpt,sign of the determinant ignored,0,8,697

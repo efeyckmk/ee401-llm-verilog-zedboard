@@ -17,6 +17,7 @@ MUTANTS = [
 ]
 if STUDENT:
     MUTANTS.append(("bayer_demosaic", "llm_designs/chatgpt/chatgpt_bayer_demosaic.v", "cross_sum[9:2]", "cross_sum[8:1]"))
+    MUTANTS.append(("matrix_inverse", "llm_designs/chatgpt/chatgpt_matrix_inverse.v", "div_negative <= mem_rdata[W-1] ^ prev_sign;", "div_negative <= mem_rdata[W-1];"))
 
 def run(design, src):
     work = os.path.join(ROOT, "tools", "mutation_work")
