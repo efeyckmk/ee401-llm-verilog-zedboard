@@ -1,8 +1,8 @@
 design,clock_MHz,expected,result
-manual_autopilot,100,50bb9b53,PASS
-manual_crc,100,ffde04af,PASS
-manual_pid_controller,50,8e27445a,PASS
-manual_pipeline_hazard,100,37144c73,PASS
-manual_sha256_compress,100,ec8e98cf,PASS
-manual_traffic,100,bf66d983,PASS
-manual_ventilation,100,adb62dac,PASS
+my_pipeline_hazard,100,82dd611b,PASS
+my_crc,100,c197548d,PASS
+my_ventilation,100,adb62dac,PASS
+my_pid_controller,50,56a2fbc2,PASS
+my_autopilot,100,50bb9b53,PASS
+mut_crc,100,c197548d,FAIL
+mut_ventilation,100,adb62dac,FAIL

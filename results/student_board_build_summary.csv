@@ -1,0 +1,8 @@
+design,expected,DIV,clock_MHz,WNS_ns,LUT,FF,BRAM,DSP,status
+my_pipeline_hazard,82dd611b,10,100,6.292,57,154,0,0,OK
+my_crc,c197548d,10,100,5.653,62,164,0,0,OK
+my_ventilation,adb62dac,10,100,5.645,54,157,0,0,OK
+my_pid_controller,56a2fbc2,20,50,6.326,221,215,0,0,OK
+my_autopilot,50bb9b53,10,100,1.441,143,168,0,0,OK
+mut_crc,c197548d,10,100,5.135,64,164,0,0,OK
+mut_ventilation,adb62dac,10,100,5.336,52,157,0,0,OK

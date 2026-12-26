@@ -1,0 +1,14 @@
+verification/tb/
+verification/work/
+verification/results.csv
+tools/mutation_work/
+**/build/
+*.jou
+*.log
+*.str
+.Xil/
+__pycache__/
+verification/student_tb/build/
+verification/student_tb/logs/
+verification/student_tb/results.csv
+board_test/**/board_results.csv

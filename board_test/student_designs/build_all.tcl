@@ -35,7 +35,7 @@ foreach line [lrange $lines 1 end] {
         if {[catch {
             create_project -in_memory -part xc7z020clg484-1
             read_verilog [list [file join $here designs $name.v] [file join $here harness h_$name.v] $top]
-            read_xdc [file join $here board.xdc]
+            read_xdc [list [file join $here board.xdc]]
             synth_design -top board_top
             opt_design; place_design; route_design
         } err]} { puts "ERROR $name DIV=$div: $err"; set status "IMPL_FAIL"; break }

@@ -1,8 +1,8 @@
 design,expected
-manual_autopilot,50bb9b53
-manual_crc,ffde04af
-manual_pid_controller,8e27445a
-manual_pipeline_hazard,37144c73
-manual_sha256_compress,ec8e98cf
-manual_traffic,bf66d983
-manual_ventilation,adb62dac
+my_pipeline_hazard,82dd611b
+my_crc,c197548d
+my_ventilation,adb62dac
+my_pid_controller,56a2fbc2
+my_autopilot,50bb9b53
+mut_crc,c197548d
+mut_ventilation,adb62dac

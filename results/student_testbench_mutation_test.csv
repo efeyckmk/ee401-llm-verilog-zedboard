@@ -1,0 +1,12 @@
+problem,design,inserted_error,errors_original,errors_mutant,first_error_cycle
+pipeline_hazard,student,forwarding from register 0 allowed,0,10,4
+pid_controller,student,integrator limit 8191 to 8190,0,60,22
+crc,student,polynomial 0x8C to 0x8D,0,224,12
+ventilation,student,humidity > 70 changed to >= 70,0,6,27
+autopilot,student,disengage one cycle early,0,2,714
+autopilot,student,engine shutdown at >= 1600 instead of > 1600,0,6,15
+traffic,chatgpt,minimum green 7 instead of 8 cycles,0,6,134
+traffic,chatgpt,all red 6 instead of 5 cycles,0,25,9
+sha256_compress,chatgpt,rotation 6 to 7 in Sigma1,0,318,9
+enc_8b10b,chatgpt,A7 condition 17 to 16,0,1,10
+bayer_demosaic,chatgpt,average of four divided by 2,0,8062,72
